@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Patient or clinic staff user profile and privacy consent record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "enum": ["patient", "clinic_staff"] },
+        "prototypeDisclaimerAccepted": { "type": "boolean" },
+        "healthDataConsentGranted": { "type": "boolean" },
+        "locationConsentGranted": { "type": "boolean" },
+        "consentedAt": { "type": "string", "format": "date-time" },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "HealthProfile": {
+      "title": "HealthProfile",
+      "description": "Patient medical dossier and adjustable danger thresholds",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 80 },
+        "age": { "type": "number" },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "medicalConditions": { "type": "string", "maxLength": 300 },
+        "medications": { "type": "string", "maxLength": 300 },
+        "emergencyNumber": { "type": "string", "maxLength": 20 },
+        "restingHrMin": { "type": "number" },
+        "restingHrMax": { "type": "number" },
+        "spo2Min": { "type": "number" },
+        "bpSystolicMax": { "type": "number" },
+        "bpDiastolicMax": { "type": "number" },
+        "bpSystolicMin": { "type": "number" },
+        "requiredConsecutiveAbnormal": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "fullName", "age", "bloodGroup", "updatedAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Chosen emergency contact notified on uncancelled danger",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "relationship": { "type": "string", "maxLength": 40 },
+        "phoneNumber": { "type": "string", "maxLength": 30 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "relationship", "phoneNumber", "updatedAt"]
+    },
+    "VitalReading": {
+      "title": "VitalReading",
+      "description": "Timestamped vital signs sample with explicit hardware/simulator provenance",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "heartRateBpm": { "type": "number" },
+        "heartRateSource": { "type": "string", "maxLength": 60 },
+        "activityState": { "type": "string", "enum": ["RESTING", "EXERCISING"] },
+        "spo2Percent": { "type": "number" },
+        "spo2Source": { "type": "string", "maxLength": 60 },
+        "systolicMmHg": { "type": "number" },
+        "diastolicMmHg": { "type": "number" },
+        "bpSource": { "type": "string", "maxLength": 60 },
+        "fallDetected": { "type": "boolean" },
+        "recordedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "activityState", "fallDetected", "recordedAtMs", "createdAt"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Registered local clinic receiving assigned emergency dispatch alerts",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "staffUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "address", "phone", "latitude", "longitude", "isActive", "staffUids", "createdAt", "updatedAt"]
+    },
+    "EmergencyAlert": {
+      "title": "EmergencyAlert",
+      "description": "Dispatched patient emergency alert scoped to assigned clinic staff",
+      "type": "object",
+      "properties": {
+        "patientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 80 },
+        "medicalSnapshot": { "type": "object" },
+        "triggerReason": { "type": "string", "maxLength": 240 },
+        "summaryVitals": { "type": "string", "maxLength": 240 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "mapsUrl": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "accepted", "escalated", "resolved", "cancelled"] },
+        "assignedClinicIds": { "type": "array" },
+        "escalatedClinicIds": { "type": "array" },
+        "assignedStaffUids": { "type": "array" },
+        "respondingClinicId": { "type": "string", "maxLength": 128 },
+        "respondingClinicName": { "type": "string", "maxLength": 120 },
+        "acceptedByUid": { "type": "string", "maxLength": 128 },
+        "acceptedAt": { "type": "string", "format": "date-time" },
+        "escalateAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientUid",
+        "patientName",
+        "medicalSnapshot",
+        "triggerReason",
+        "summaryVitals",
+        "latitude",
+        "longitude",
+        "mapsUrl",
+        "status",
+        "assignedClinicIds",
+        "escalatedClinicIds",
+        "assignedStaffUids",
+        "escalateAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User account and privacy consent record"
+    },
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/HealthProfile" },
+      "description": "Patient medical dossier and danger detection thresholds"
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "Patient emergency contacts"
+    },
+    "/users/{userId}/readings/{readingId}": {
+      "schema": { "$ref": "#/entities/VitalReading" },
+      "description": "Timestamped vital readings with provenance"
+    },
+    "/clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/Clinic" },
+      "description": "Registered clinics eligible for proximity alert dispatch"
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/EmergencyAlert" },
+      "description": "Active and historical emergency alerts scoped to patient and assigned clinics"
+    }
+  }
+}

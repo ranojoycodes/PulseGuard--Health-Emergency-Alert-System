@@ -1,0 +1,6 @@
+{
+  "name": "PulseGuard",
+  "description": "Multi-device health emergency alert system with Wear OS watch monitoring, Android patient app, Simulator Mode, and real-time web clinic dispatch dashboard.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
